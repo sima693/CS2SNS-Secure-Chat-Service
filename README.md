@@ -5,8 +5,8 @@ Multi-user group chat over Java sockets, built up across the five coursework lev
 | Level | Status |
 |---|---|
 | 1. Basic chat functionality | Done |
-| 2. Secure communication (SSL/TLS) | To do (`--secure` flag reserved) |
-| 3. Additional security control | To do |
+| 2. Secure communication (SSL/TLS) | Done (`--secure`, see `certs/README.md`) |
+| 3. Additional security control | Done (login with PBKDF2-hashed passwords and account lockout) |
 | 4. Cross-machine deployment | To do |
 | 5. Wireshark traffic analysis | To do |
 
@@ -63,7 +63,6 @@ src/
   server/   ChatServer (accept loop), ClientHandler (one per client), ClientRegistry
   client/   ChatClient (keyboard thread + listener thread)
 certs/      Keystores for Level 2 (git-ignored)
-docs/       Screenshots and report material
 ```
 
 ## Level 1 design notes
