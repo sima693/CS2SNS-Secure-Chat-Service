@@ -1,5 +1,6 @@
 package common;
 
+import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.net.InetAddress;
@@ -119,12 +120,15 @@ public final class Transport {
                  */
                 KeyStore trustStore = KeyStore.getInstance("JKS");
 
-                try (FileInputStream fis =
-                             new FileInputStream(
-                                     "certs/client-truststore.jks")) {
-                    trustStore.load(
-                            fis,
-                            password.toCharArray());
+                File truststoreFile = new File("certs/client-truststore.jks");
+
+                System.out.println("Absolute path = "
+                        + truststoreFile.getAbsolutePath());
+                System.out.println("Exists = "
+                        + truststoreFile.exists());
+
+                try (FileInputStream fis = new FileInputStream(truststoreFile)) {
+                    trustStore.load(fis, password.toCharArray());
                 }
 
                 TrustManagerFactory tmf =
@@ -154,7 +158,9 @@ public final class Transport {
                 socket.startHandshake();
 
                 System.out.println(
-                        "TLS handshake completed successfully.");
+                        "TLS handshake completed successfully ("
+                                + socket.getSession().getProtocol() + ", "
+                                + socket.getSession().getCipherSuite() + ").");
 
                 return socket;
 

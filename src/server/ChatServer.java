@@ -57,6 +57,7 @@ public class ChatServer {
                 + " ("
                 + mode
                 + " mode). Ctrl+C to stop.");
+        logLocalAddresses();
 
         Runtime.getRuntime().addShutdownHook(new Thread(this::stop));
 
@@ -100,6 +101,34 @@ public class ChatServer {
 
         registry.closeAll();
         pool.shutdownNow();
+    }
+
+    /**
+     * Prints this machine's network addresses so a client on another
+     * machine knows which --host to use (Level 4).
+     */
+    private void logLocalAddresses() {
+        try {
+            java.util.List<String> addresses = new java.util.ArrayList<>();
+            for (java.net.NetworkInterface nif : java.util.Collections.list(
+                    java.net.NetworkInterface.getNetworkInterfaces())) {
+                if (!nif.isUp() || nif.isLoopback() || nif.isVirtual()) {
+                    continue;
+                }
+                for (java.net.InetAddress addr : java.util.Collections.list(nif.getInetAddresses())) {
+                    if (addr instanceof java.net.Inet4Address) {
+                        addresses.add(addr.getHostAddress() + " (" + nif.getDisplayName() + ")");
+                    }
+                }
+            }
+            if (addresses.isEmpty()) {
+                log("No network address found - only local clients can connect.");
+            } else {
+                log("Clients on other machines can connect with --host using: " + String.join(", ", addresses));
+            }
+        } catch (SocketException e) {
+            log("Could not list network addresses: " + e.getMessage());
+        }
     }
 
     static void log(String message) {

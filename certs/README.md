@@ -33,5 +33,5 @@ The application expects the keystore password to be supplied through the `KEYSTO
 Example:
 
 ```text
-KEYSTORE_PASSWORD=Aston2468
+KEYSTORE_PASSWORD=<your-keystore-password>
 ```

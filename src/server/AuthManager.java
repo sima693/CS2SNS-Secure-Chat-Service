@@ -39,16 +39,14 @@ public class AuthManager {
      */
     private void loadUsers() throws IOException {
         if (!Files.exists(userStorePath)) {
+            // First run: start with no accounts. Users create their own with REGISTER.
             Files.createFile(userStorePath);
-            // Seed default test users (remove in production)
-            registerUser("alice", "StrongPass1!");
-            registerUser("bob", "SecureChat2@");
             return;
         }
         for (String line : Files.readAllLines(userStorePath)) {
             String[] parts = line.split(":");
             if (parts.length == 3) {
-                userRecords.put(parts[0], parts[1] + ":" + parts[2]);
+                userRecords.put(normalise(parts[0]), parts[1] + ":" + parts[2]);
             }
         }
     }
@@ -60,6 +58,7 @@ public class AuthManager {
         if (username == null || username.isBlank() || password == null || password.length() < 8) {
             return false;
         }
+        username = normalise(username);
         if (userRecords.containsKey(username)) {
             return false;
         }
@@ -83,6 +82,7 @@ public class AuthManager {
         if (username == null || password == null) {
             return AuthResult.INVALID_CREDENTIALS;
         }
+        username = normalise(username);
 
         // Check if account is temporarily locked
         FailedAttempt attempt = failedAttempts.get(username);
@@ -113,10 +113,21 @@ public class AuthManager {
         }
     }
 
+    /**
+     * Usernames are case-insensitive (matching ClientRegistry), so "Bob" and
+     * "bob" are the same account and share the same lockout counter.
+     */
+    private static String normalise(String username) {
+        return username.toLowerCase(java.util.Locale.ROOT);
+    }
+
     private void recordFailure(String username) {
         failedAttempts.compute(username, (user, current) -> {
-            int newCount = (current == null || System.currentTimeMillis() >= current.lockoutUntil())
-                    ? 1 : current.count() + 1;
+            long now = System.currentTimeMillis();
+            // Start a fresh count only if there is no history, or a previous
+            // lockout has expired. (lockoutUntil == 0 means "not locked yet".)
+            boolean expiredLock = current != null && current.lockoutUntil() != 0 && now >= current.lockoutUntil();
+            int newCount = (current == null || expiredLock) ? 1 : current.count() + 1;
             long lockUntil = (newCount >= MAX_FAILED_ATTEMPTS)
                     ? System.currentTimeMillis() + LOCKOUT_DURATION_MS : 0;
             return new FailedAttempt(newCount, lockUntil);

@@ -87,7 +87,7 @@ public final class Protocol {
             return "Password must be at most " + MAX_PASSWORD_LENGTH + " characters.";
         }
         boolean hasLetter = password.chars().anyMatch(Character::isLetter);
-        boolean hasDigitOrSymbol = password.chars().anyMatch(ch -> !Character.isLetterOrDigit(ch));
+        boolean hasDigitOrSymbol = password.chars().anyMatch(ch -> !Character.isLetter(ch));
         if (!hasLetter || !hasDigitOrSymbol) {
             return "Password must include at least one letter and one number or symbol.";
         }
