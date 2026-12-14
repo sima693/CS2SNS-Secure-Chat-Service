@@ -122,11 +122,6 @@ public final class Transport {
 
                 File truststoreFile = new File("certs/client-truststore.jks");
 
-                System.out.println("Absolute path = "
-                        + truststoreFile.getAbsolutePath());
-                System.out.println("Exists = "
-                        + truststoreFile.exists());
-
                 try (FileInputStream fis = new FileInputStream(truststoreFile)) {
                     trustStore.load(fis, password.toCharArray());
                 }
