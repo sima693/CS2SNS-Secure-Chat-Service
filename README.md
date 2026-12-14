@@ -7,8 +7,8 @@ Multi-user group chat over Java sockets, built up across the five coursework lev
 | 1. Basic chat functionality | Done |
 | 2. Secure communication (SSL/TLS) | Done (`--secure`, see `certs/README.md`) |
 | 3. Additional security control | Done (login with PBKDF2-hashed passwords and account lockout) |
-| 4. Cross-machine deployment | To do |
-| 5. Wireshark traffic analysis | To do |
+| 4. Cross-machine deployment | Done |
+| 5. Wireshark traffic analysis | Done |
 
 ## Requirements
 
